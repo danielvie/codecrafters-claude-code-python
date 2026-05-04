@@ -1,5 +1,6 @@
+from typing import cast
 import json
-from openai.types.chat import ChatCompletionFunctionToolParam
+from openai.types.chat import ChatCompletionFunctionToolParam, ChatCompletionMessageToolCall
 import subprocess
 
 tool_read_spec: ChatCompletionFunctionToolParam = {
@@ -91,3 +92,18 @@ def tool_bash(tool_call_function) -> str:
     )
     
     return result.stdout
+
+def tool_executer(tool_call) -> str:
+        tool_call_function = cast(ChatCompletionMessageToolCall, tool_call)
+        tool_function_name = tool_call_function.function.name.lower()
+        
+        result = ''
+        match(tool_function_name):
+            case "read":
+                result = tool_read(tool_call_function)
+            case "write":
+                result = tool_write(tool_call_function)
+            case "bash":
+                result = tool_bash(tool_call_function)
+
+        return result
