@@ -90,8 +90,9 @@ def main():
                     content = f.read()
         
                 messages.append(cast(ChatCompletionToolMessageParam, {
-                                id: tool_call.id,
-                                content: content,
+                                "role": "tool",
+                                "tool_call_id": tool_call.id,
+                                "content": content,
                             }))
         
                 print(content)
