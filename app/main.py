@@ -5,32 +5,15 @@ from typing import cast
 
 from openai import OpenAI
 from openai.types.chat import (
-    ChatCompletionFunctionToolParam,
+    ChatCompletionAssistantMessageParam,
+    ChatCompletionMessageParam,
     ChatCompletionMessageToolCall,
-    ChatCompletionMessageParam, ChatCompletionAssistantMessageParam, ChatCompletionToolMessageParam,
+    ChatCompletionToolMessageParam,
 )
+from tools import tool_read_spec, tool_write_spec, tool_read, tool_write
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
-
-
-tool_read_spec: ChatCompletionFunctionToolParam = {
-  "type": "function",
-  "function": {
-    "name": "Read",
-    "description": "Read and return the contents of a file",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "file_path": {
-          "type": "string",
-          "description": "The path to the file to read"
-        }
-      },
-      "required": ["file_path"]
-    }
-  }
-}
 
 
 def main():
@@ -50,7 +33,7 @@ def main():
         response = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
-            tools=[tool_read_spec],
+            tools=[tool_read_spec, tool_write_spec],
         )
         message = response.choices[0].message
 
@@ -76,23 +59,22 @@ def main():
                 # read file
                     
                 tool_call_function = cast(ChatCompletionMessageToolCall, tool_call)
+                tool_function_name = tool_call_function.function.name.lower()
                 
-                # tool_function_name = tool_call_function.function.name
                 tool_function_args = tool_call_function.function.arguments
-                
                 tool_function_filepath = json.loads(tool_function_args)["file_path"]
                 
-                # print('tool_function_name: ', tool_function_name)
-                # print('tool_function_args: ', tool_function_args)
-                # print('tool_function_filepath: ', tool_function_filepath)
-        
-                with open(tool_function_filepath, "r", encoding="utf-8") as f:
-                    content = f.read()
-        
+                result = ''
+                match(tool_function_name):
+                    case "read":
+                        result = tool_read(tool_call_function)
+                    case "write":
+                        result = tool_write(tool_call_function)
+                
                 messages.append(cast(ChatCompletionToolMessageParam, {
                                 "role": "tool",
                                 "tool_call_id": tool_call.id,
-                                "content": content,
+                                "content": result,
                             }))
         else:
             print(response.choices[0].message.content)
