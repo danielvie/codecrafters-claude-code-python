@@ -94,8 +94,6 @@ def main():
                                 "tool_call_id": tool_call.id,
                                 "content": content,
                             }))
-        
-                print(content)
         else:
             print(response.choices[0].message.content)
     
