@@ -10,7 +10,7 @@ from openai.types.chat import (
     ChatCompletionMessageToolCall,
     ChatCompletionToolMessageParam,
 )
-from tools import tool_read_spec, tool_write_spec, tool_read, tool_write
+from app.tools import tool_read_spec, tool_write_spec, tool_read, tool_write
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
@@ -60,9 +60,6 @@ def main():
                     
                 tool_call_function = cast(ChatCompletionMessageToolCall, tool_call)
                 tool_function_name = tool_call_function.function.name.lower()
-                
-                tool_function_args = tool_call_function.function.arguments
-                tool_function_filepath = json.loads(tool_function_args)["file_path"]
                 
                 result = ''
                 match(tool_function_name):
