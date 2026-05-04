@@ -1,4 +1,6 @@
-from openai.types.chat import ChatCompletionFunctionToolParam
+from typing import cast
+import json
+from openai.types.chat import ChatCompletionFunctionToolParam, ChatCompletionMessageToolCall
 import argparse
 import os
 
@@ -49,8 +51,38 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     # print("Logs from your program will appear here!", file=sys.stderr)
 
+    # print(chat.model_dump_json(indent=2))
+    
+    message = chat.choices[0].message
+    tool_calls = message.tool_calls
+
+    if tool_calls:
+        tool_call = tool_calls[0]
+        print(tool_call.to_json(indent=2))
+    
+        # read file
+        if tool_call.type != "function":
+            raise RuntimeError(f"unsipported tool call type: {tool_call.type}")
+            
+        tool_call_function = cast(ChatCompletionMessageToolCall, tool_call)
+            
+        # tool_function_name = tool_call_function.function.name
+        
+        tool_function_args = tool_call_function.function.arguments
+        
+        tool_function_filepath = json.loads(tool_function_args)["file_path"]
+        
+        # print('tool_function_name: ', tool_function_name)
+        # print('tool_function_args: ', tool_function_args)
+        # print('tool_function_filepath: ', tool_function_filepath)
+
+        with open(tool_function_filepath, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        print(content)
+
     # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    # print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
