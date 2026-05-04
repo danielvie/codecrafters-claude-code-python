@@ -96,6 +96,7 @@ def main():
                             }))
         else:
             print(response.choices[0].message.content)
+            break
     
         # TODO: Uncomment the following line to pass the first stage
 
