@@ -80,9 +80,10 @@ def main():
             content = f.read()
 
         print(content)
+    else:
+        print(chat.choices[0].message.content)
 
     # TODO: Uncomment the following line to pass the first stage
-    # print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
