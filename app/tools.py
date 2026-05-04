@@ -1,5 +1,6 @@
 import json
 from openai.types.chat import ChatCompletionFunctionToolParam
+import subprocess
 
 tool_read_spec: ChatCompletionFunctionToolParam = {
   "type": "function",
@@ -41,6 +42,24 @@ tool_write_spec: ChatCompletionFunctionToolParam = {
   }
 }
 
+tool_bash_spec: ChatCompletionFunctionToolParam = {
+  "type": "function",
+  "function": {
+    "name": "Bash",
+    "description": "Execute a shell command",
+    "parameters": {
+      "type": "object",
+      "required": ["command"],
+      "properties": {
+        "command": {
+          "type": "string",
+          "description": "The command to execute"
+        }
+      }
+    }
+  }
+}
+
 def tool_read(tool_call_function) -> str:
     args     = tool_call_function.function.arguments
     filepath = json.loads(args)["file_path"]
@@ -60,3 +79,15 @@ def tool_write(tool_call_function) -> str:
         
     return f"Created {filepath} correctly!"
         
+def tool_bash(tool_call_function) -> str:
+    args = tool_call_function.function.arguments
+    command = json.loads(args)["command"]
+    
+    result = subprocess.run(
+        command,
+        shell=True,
+        capture_output=True,
+        text=True
+    )
+    
+    return result.stdout

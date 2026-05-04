@@ -1,5 +1,4 @@
 import argparse
-import json
 import os
 from typing import cast
 
@@ -10,11 +9,10 @@ from openai.types.chat import (
     ChatCompletionMessageToolCall,
     ChatCompletionToolMessageParam,
 )
-from app.tools import tool_read_spec, tool_write_spec, tool_read, tool_write
+from app.tools import tool_read_spec, tool_write_spec, tool_bash_spec, tool_read, tool_write, tool_bash
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
-
 
 def main():
     p = argparse.ArgumentParser()
@@ -33,7 +31,7 @@ def main():
         response = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
-            tools=[tool_read_spec, tool_write_spec],
+            tools=[tool_read_spec, tool_write_spec, tool_bash_spec],
         )
         message = response.choices[0].message
 
@@ -67,6 +65,8 @@ def main():
                         result = tool_read(tool_call_function)
                     case "write":
                         result = tool_write(tool_call_function)
+                    case "bash":
+                        result = tool_bash(tool_call_function)
                 
                 messages.append(cast(ChatCompletionToolMessageParam, {
                                 "role": "tool",
