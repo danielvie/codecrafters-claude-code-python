@@ -58,7 +58,7 @@ def main():
 
     if tool_calls:
         tool_call = tool_calls[0]
-        print(tool_call.to_json(indent=2))
+        # print(tool_call.to_json(indent=2))
     
         # read file
         if tool_call.type != "function":
